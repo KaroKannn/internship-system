@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html><head><title>Dashboard</title></head>
+<body>
+<h1>Dashboard</h1>
+{% if messages %}<ul>{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+<p>Welcome, {{ user.username }}</p>
+<p>Role: {% for g in user.groups.all %}{{ g.name }} {% empty %}none{% endfor %}{% if user.is_superuser %}(superuser){% endif %}</p>
+<p><a href="{% url 'lecturer_dashboard' %}">Lecturer dashboard</a> | <a href="{% url 'logout' %}">Logout</a></p>
+</body></html>
