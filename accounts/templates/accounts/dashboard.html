@@ -1,9 +1,36 @@
 <!DOCTYPE html>
 <html><head><title>Dashboard</title></head>
 <body>
+<p><a href="{% url 'dashboard' %}">Dashboard</a> | <a href="{% url 'profile' %}">Profile</a> | <a href="{% url 'logout' %}">Logout</a></p>
 <h1>Dashboard</h1>
 {% if messages %}<ul>{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
-<p>Welcome, {{ user.username }}</p>
-<p>Role: {% for g in user.groups.all %}{{ g.name }} {% empty %}none{% endfor %}{% if user.is_superuser %}(superuser){% endif %}</p>
-<p><a href="{% url 'lecturer_dashboard' %}">Lecturer dashboard</a> | <a href="{% url 'logout' %}">Logout</a></p>
+<p>Welcome, {{ user.username }} | Role: <strong>{{ role }}</strong></p>
+
+{% if role == 'Student' %}
+<h2>My Requests</h2>
+<p><a href="{% url 'request_create' %}">+ New internship request</a></p>
+{% if my_requests %}
+<table border="1" cellpadding="6">
+<tr><th>Company</th><th>Position</th><th>Status</th></tr>
+{% for r in my_requests %}<tr><td>{{ r.company_name }}</td><td>{{ r.position }}</td><td>{{ r.get_status_display }}</td></tr>{% endfor %}
+</table>
+{% else %}<p>No requests yet.</p>{% endif %}
+
+{% elif role == 'Lecturer' %}
+<h2>Review Queue</h2>
+<p>{{ pending_count }} pending request(s).</p>
+<p><a href="{% url 'lecturer_dashboard' %}">Open review queue</a></p>
+
+{% elif role == 'Admin' %}
+<h2>User Controls</h2>
+<p>Total users: {{ user_count }} | Total internship requests: {{ request_count }}</p>
+<ul>
+<li><a href="/admin/accounts/customuser/">Manage users</a></li>
+<li><a href="/admin/auth/group/">Manage roles (groups)</a></li>
+<li><a href="/admin/accounts/internshiprequest/">Manage all internship requests</a></li>
+<li><a href="{% url 'lecturer_dashboard' %}">Review queue</a></li>
+</ul>
+{% else %}
+<p>No role assigned. Contact an administrator.</p>
+{% endif %}
 </body></html>

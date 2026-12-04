@@ -1,7 +1,22 @@
 <!DOCTYPE html>
 <html><head><title>Lecturer Dashboard</title></head>
 <body>
-<h1>Lecturer Dashboard</h1>
-<p>Review queue for internship requests.</p>
-<p><a href="{% url 'dashboard' %}">Back</a></p>
+<p><a href="{% url 'dashboard' %}">Dashboard</a> | <a href="{% url 'profile' %}">Profile</a> | <a href="{% url 'logout' %}">Logout</a></p>
+<h1>Review Queue</h1>
+{% if messages %}<ul>{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+{% if internships %}
+<table border="1" cellpadding="6">
+<tr><th>#</th><th>Student</th><th>Company</th><th>Position</th><th>Status</th><th>Action</th></tr>
+{% for r in internships %}
+<tr>
+<td>{{ r.pk }}</td><td>{{ r.student.username }}</td><td>{{ r.company_name }}</td><td>{{ r.position }}</td><td>{{ r.get_status_display }}</td>
+<td>{% if r.status == 'PENDING' %}
+<form method="post" action="{% url 'review_request' r.pk %}">{% csrf_token %}
+<button name="decision" value="APPROVED">Approve</button>
+<button name="decision" value="REJECTED">Reject</button>
+</form>{% else %}-{% endif %}</td>
+</tr>
+{% endfor %}
+</table>
+{% else %}<p>No requests submitted yet.</p>{% endif %}
 </body></html>
